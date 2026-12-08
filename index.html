@@ -247,7 +247,7 @@ function seed(){const t=Date.now(),P=(id,name,spec,bio)=>({id,role:'p',name,phon
   reqs:[{id:'r1',cid:'c1',cat:'plumbing',desc:'تسريب مياه أسفل حوض المطبخ',addr:'طلب تجريبي (بدون موقع)',imgs:[],st:'open',t:t-36e5,chosen:null,rate:null,
    offers:[{id:'o1',pid:'p1',price:150,date:t+864e5,note:'أقدر أجي بكرة الصبح'}]}],
   chats:{},complaints:[]}}
-let S={mf:{spec:'',rad:5,av:false,sim:false},tab:'home',sub:'stats',lr:'c',draft:{cat:'plumbing',imgs:[]},q:'',cf:'',ca:'',modal:null,rec:null};
+let S={adminFilter:'pending',adminQ:'',mf:{spec:'',rad:5,av:false,sim:false},tab:'home',sub:'stats',lr:'c',draft:{cat:'plumbing',imgs:[]},q:'',cf:'',ca:'',modal:null,rec:null};
 const cu=()=>Auth.user();
 const U=id=>Users.byId(id)||{name:'محذوف'};
 const rated=pid=>Reviews.forCrafter(pid);
@@ -336,8 +336,12 @@ const V={
    return `<div class="grid"><div class="stat"><b>${Clients.all().length}</b>عملاء</div><div class="stat"><b>${all.length}</b>صنايعية</div><div class="stat"><b>${all.filter(p=>p.status==='pending').length}</b>حسابات للمراجعة</div><div class="stat"><b>${r.length}</b>إجمالي الطلبات</div>
    <div class="stat"><b>${r.filter(x=>x.st==='open').length}</b>مفتوحة</div><div class="stat"><b>${r.filter(x=>x.st==='done').length}</b>منتهية</div><div class="stat"><b>${rt.length?(rt.reduce((s,x)=>s+x.rate.n,0)/rt.length).toFixed(1):'—'}</b>متوسط التقييم</div><div class="stat"><b>${Complaints.all().filter(c=>!c.done).length}</b>شكاوى مفتوحة</div></div>
    <button class="btn r" style="margin-top:14px" data-a="reset">إعادة ضبط البيانات التجريبية</button>`},
-  users:()=>Users.all().map(u=>`<div class="card"><div class="row">${av(u)}<div class="sp"><b>${esc(u.name)}</b><div class="m">${u.role==='c'?'عميل':'صنايعي • '+cat(u.spec).n} • ${esc(u.phone)}</div></div><span class="badge ${u.status==='ok'?'':u.status==='pending'?'w':'d'}">${{ok:'مفعّل',pending:'للمراجعة',suspended:'موقوف'}[u.status]}</span></div>
-   <div class="row" style="margin-top:8px">${u.status!=='ok'?`<button class="btn sm" data-a="ust" data-id="${u.id}:ok">موافقة</button>`:''}${u.status!=='suspended'?`<button class="btn sm r" data-a="ust" data-id="${u.id}:suspended">إيقاف</button>`:''}</div></div>`).join(''),
+  users:()=>{const all=Users.all(),pending=Crafters.all().filter(u=>u.status==='pending');return `<div class="grid" style="margin-bottom:12px"><div class="stat"><b>${pending.length}</b>طلبات اعتماد</div><div class="stat"><b>${Crafters.all().filter(u=>u.status==='ok').length}</b>صنايعية مفعّلون</div></div>
+   <div class="seg"><button class="${S.adminFilter!=='all'?'on':''}" data-a="adminfilter" data-id="pending">قيد المراجعة (${pending.length})</button><button class="${S.adminFilter==='all'?'on':''}" data-a="adminfilter" data-id="all">كل الحسابات</button></div>
+   <input id="adminq" placeholder="ابحث بالاسم أو البريد أو الهاتف" value="${esc(S.adminQ||'')}">
+   ${all.filter(u=>(S.adminFilter==='all'||u.role==='p'&&u.status==='pending')&&(!S.adminQ||[u.name,u.email,u.phone,u.id].join(' ').toLowerCase().includes(S.adminQ.toLowerCase()))).map(u=>`<div class="card"><div class="row">${av(u)}<div class="sp"><b>${esc(u.name||'بدون اسم')}</b><div class="m">${u.role==='c'?'عميل':'صنايعي • '+cat(u.spec).n}</div><div class="m">${esc(u.email||'لا يوجد بريد')} • ${esc(u.phone||'لا يوجد هاتف')}</div></div><span class="badge ${u.status==='ok'?'':u.status==='pending'?'w':'d'}">${{ok:'مفعّل',pending:'قيد المراجعة',rejected:'مرفوض',suspended:'موقوف'}[u.status]||'غير محدد'}</span></div>
+   ${u.role==='p'?`<div class="m" style="margin-top:8px">التخصص: ${cat(u.spec).n} • نطاق الخدمة: ${u.radius||10} كم</div><div class="m">النبذة: ${esc(u.bio||'لم يضف نبذة')}</div>`:''}
+   <div class="row" style="margin-top:10px"><button class="btn sm o" data-a="adminview" data-id="${u.id}">عرض التفاصيل</button>${u.role==='p'&&u.status!=='ok'?`<button class="btn sm" data-a="ust" data-id="${u.id}:ok">اعتماد الحساب</button>`:''}${u.role==='p'&&u.status==='pending'?`<button class="btn sm r" data-a="ust" data-id="${u.id}:rejected">رفض</button>`:''}${u.status!=='suspended'?`<button class="btn sm k" data-a="ust" data-id="${u.id}:suspended">إيقاف</button>`:`<button class="btn sm" data-a="ust" data-id="${u.id}:ok">إعادة تفعيل</button>`}</div></div>`).join('')||'<div class="empty">لا توجد حسابات مطابقة.</div>'}`},
   reqs:()=>Requests.all().map(r=>`<div class="card"><div class="row"><b class="sp">${cat(r.cat).i} ${cat(r.cat).n} — ${esc(U(r.cid).name)}</b><span class="badge">${{open:'مفتوح',accepted:'جاري',done:'منتهي'}[r.st]}</span></div><p>${esc(r.desc)}</p><div class="m">${esc(locTxt(r))} • ${r.offers.length} عروض${r.chosen?' • الصنايعي: '+esc(U(r.chosen).name):''}</div></div>`).join('')||'<div class="empty">لا توجد طلبات.</div>',
   revs:()=>Requests.all().filter(r=>r.rate).map(r=>`<div class="card">${stars(r.rate.n)} <b>${esc(U(r.chosen).name)}</b><p>${esc(r.rate.c||'بدون تعليق')}</p><div class="m">من: ${esc(U(r.cid).name)}</div></div>`).join('')||'<div class="empty">لا توجد تقييمات.</div>',
   comp:()=>Complaints.all().map(c=>`<div class="card"><div class="row"><b class="sp">${esc(U(c.cid).name)} ضد ${esc(U(c.pid).name)}</b><span class="badge ${c.done?'':'w'}">${c.done?'تم الحل':'مفتوحة'}</span></div><p>${esc(c.txt)}</p><div class="m">${fd(c.t)}</div>${c.done?'':`<button class="btn sm" style="margin-top:6px" data-a="resolve" data-id="${c.id}">تحديد كمحلولة</button>`}</div>`).join('')||'<div class="empty">لا توجد شكاوى.</div>'}
@@ -345,6 +349,7 @@ const V={
 
 /* ===== النوافذ والمحادثة ===== */
 function modal(){const m=S.modal;
+  if(m.t==='adminuser'){const u=Users.byId(m.id)||{};return `<div class="ov"><div class="sheet"><div class="row">${av(u)}<div class="sp"><b>${esc(u.name||'—')}</b><div class="m">${u.role==='p'?'صنايعي':'عميل'}</div></div></div><div class="card" style="margin-top:12px"><div>البريد: ${esc(u.email||'—')}</div><div>الهاتف: ${esc(u.phone||'—')}</div><div>التخصص: ${u.role==='p'?cat(u.spec).n:'—'}</div><div>الحالة: ${{ok:'مفعّل',pending:'قيد المراجعة',rejected:'مرفوض',suspended:'موقوف'}[u.status]||'—'}</div><div>نطاق الخدمة: ${u.radius||'—'} كم</div><div>النبذة: ${esc(u.bio||'—')}</div><div>UID: <small>${esc(u.uid||u.id||'—')}</small></div></div><div class="row">${u.role==='p'&&u.status!=='ok'?`<button class="btn sm" data-a="ust" data-id="${u.id}:ok">اعتماد الحساب</button>`:''}${u.role==='p'&&u.status==='pending'?`<button class="btn sm r" data-a="ust" data-id="${u.id}:rejected">رفض الحساب</button>`:''}<button class="btn sm k" data-a="close">إغلاق</button></div></div></div>`}
   if(m.t==='pro'){const p=U(m.id);return `<div class="ov" data-a="close"><div class="sheet" onclick="event.stopPropagation()"><div class="row">${av(p)}<div class="sp"><b>${esc(p.name)}</b><div class="m">${cat(p.spec).n}</div></div>${stars(avg(p.id))}</div><p style="margin:8px 0">${esc(p.bio||'')}</p><div class="m">نطاق الخدمة: ${p.radius||10} كم</div><h3 style="margin-top:12px">التقييمات</h3>${rated(p.id).map(r=>`<div class="card">${stars(r.rate.n)}<p>${esc(r.rate.c||'بدون تعليق')}</p></div>`).join('')||'<div class="empty">لا توجد تقييمات بعد</div>'}<button class="btn k" data-a="close">إغلاق</button></div></div>`}
   if(m.t==='pick')return `<div class="ov"><div class="sheet full" style="background:#fff"><div class="ch"><button class="ib g" data-a="pickclose">→</button><b class="sp">${m.target==='req'?'حدد موقع الخدمة':'حدد موقع عملك'}</b></div><div id="pmap" class="mapbox" style="flex:1;height:auto"></div><div style="padding:10px"><div class="m" id="pst">اضغط على الخريطة لاختيار الموقع، أو استخدم GPS.</div><div class="row" style="margin-top:8px"><button class="btn sm o sp" data-a="plocate">📍 موقعي الحالي</button><button class="btn sm sp" data-a="pconfirm">تأكيد الموقع</button></div></div></div></div>`;
   if(m.t==='map')return `<div class="ov"><div class="sheet full" style="background:#fff"><div class="ch"><button class="ib g" data-a="close">→</button><b class="sp">الصنايعية على الخريطة</b></div><div style="overflow:auto;flex:1">
@@ -446,7 +451,9 @@ const A={
  comp(id){S.modal={t:'comp',id};render()},
  savecomp(){const t=$('#ct').value.trim();if(t.length<5)return toast('اكتب نص الشكوى');const r=Requests.byId(S.modal.id);Complaints.add({cid:r.cid,pid:r.chosen,rid:r.id,txt:t});S.modal=null;render();toast('تم إرسال الشكوى')},
  resolve(id){Complaints.resolve(id);render()},
- ust(id){const[u,st]=id.split(':');Users.setStatus(u,st);render()},
+ adminfilter(id){S.adminFilter=id;render()},
+ adminview(id){S.modal={t:'adminuser',id};render()},
+ ust(id){const[u,st]=id.split(':');Users.setStatus(u,st);render();toast(st==='ok'?'تم تفعيل الحساب':st==='rejected'?'تم رفض الحساب': 'تم تحديث حالة الحساب')},
  reset(){if(!confirm('سيتم حذف كل البيانات المحفوظة. متابعة؟'))return;if(Admin.resetLocalDemo())render()},
  saveprof(){const u=cu(),f={name:$('#pn').value.trim()||u.name,spec:$('#ps').value,radius:+$('#pr').value,bio:$('#pb').value.trim()};
   if(!f.spec)return toast('اختر التخصص');Crafters.updateProfile(u.id,f);render();toast('تم حفظ الملف')},
@@ -481,6 +488,7 @@ function stopRec(){if(S.rec&&S.rec.state==='recording')S.rec.stop()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!A[b.dataset.a])return;if(b.tagName==='DIV'&&e.target!==b)return;A[b.dataset.a](b.dataset.id)});
 document.addEventListener('input',e=>{const i=e.target.id;
   if(i==='sq'){S.q=e.target.value;$('#list').innerHTML=prosList()}
+  if(i==='adminq'){S.adminQ=e.target.value;const pos=e.target.selectionStart;render();const q=$('#adminq');if(q){q.focus();q.setSelectionRange(pos,pos)}}
   if(i==='cin'){}});
 document.addEventListener('change',e=>{const t=e.target,i=t.id;
   if(i==='sc'||i==='sa'){S[i==='sc'?'cf':'ca']=t.value;$('#list').innerHTML=prosList()}
