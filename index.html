@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b5d2c">
+<title>Osta Halan – أسطى حالاً</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin=""></script>
+<style>
+:root{--g:#16a34a;--gd:#0b5d2c;--gl:#e8f7ee;--k:#000;--m:#6b7280;--b:#e5e7eb;--r:14px}
+*{box-sizing:border-box;margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#e5e7eb;color:var(--k)}
+#app{max-width:480px;margin:0 auto;min-height:100vh;background:#fff;padding-bottom:84px}
+header{background:var(--k);color:#fff;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header b{flex:1;font-size:17px}header b i{font-style:normal;color:#4ade80;font-size:12px;display:block;direction:ltr;text-align:right}
+main{padding:14px}
+.card{background:#fff;border:1px solid var(--b);border-radius:var(--r);padding:12px;margin-bottom:12px}
+.hero{background:var(--gd);color:#fff;padding:36px 20px 28px;text-align:center}
+.hero .logo{font-size:44px}.hero h1{direction:ltr;font-size:30px}.hero h2{color:#4ade80;margin:2px 0 6px}
+h3{font-size:16px;margin:4px 0 10px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--b);border-radius:10px;font-size:15px;margin-bottom:8px;background:#fff}
+textarea{min-height:80px;resize:vertical}
+label{font-size:13px;color:var(--m);display:block;margin-bottom:3px}
+.btn{background:var(--g);color:#fff;border:0;border-radius:10px;padding:11px 14px;font-size:15px;font-weight:700;cursor:pointer;width:100%}
+.btn.sm{width:auto;padding:7px 12px;font-size:13px}.btn.k{background:var(--k)}.btn.o{background:#fff;color:var(--gd);border:1px solid var(--g)}.btn.r{background:#dc2626}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:0 0 auto}.sp{flex:1!important}
+.seg{display:flex;background:var(--gl);border-radius:10px;padding:3px;margin-bottom:10px}
+.seg button{flex:1;border:0;background:none;padding:9px;border-radius:8px;font-weight:700;color:var(--gd)}.seg .on{background:var(--g);color:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
+.chip{border:1px solid var(--b);background:#fff;border-radius:20px;padding:7px 14px;white-space:nowrap;font-size:14px}.chip.on{background:var(--k);color:#fff;border-color:var(--k)}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.cat{background:var(--gl);border:0;border-radius:var(--r);padding:14px 4px;font-size:14px;font-weight:700;color:var(--gd)}.cat span{display:block;font-size:28px}
+.av{width:46px;height:46px;border-radius:50%;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden;flex:0 0 46px}.av img{width:100%;height:100%;object-fit:cover}
+.st{color:#f59e0b;font-size:14px}.m{color:var(--m);font-size:13px}
+.badge{font-size:12px;padding:3px 9px;border-radius:12px;background:var(--gl);color:var(--gd);font-weight:700}.badge.w{background:#fef3c7;color:#92400e}.badge.d{background:#fee2e2;color:#991b1b}.badge.k{background:var(--k);color:#fff}
+.thumbs{display:flex;gap:6px;margin:6px 0}.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.offer{border:1px solid var(--b);border-radius:12px;padding:10px;margin-top:8px}.offer.best{border-color:var(--g);background:var(--gl)}
+.price{font-size:20px;font-weight:800;color:var(--gd)}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid var(--b);display:flex;padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{flex:1;border:0;background:none;padding:8px 2px;font-size:11px;color:var(--m)}nav button span{display:block;font-size:20px}nav .on{color:var(--g);font-weight:700}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:480px;max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px}
+.sheet.full{height:100%;max-height:100%;border-radius:0;padding:0;display:flex;flex-direction:column;background:#efeae2}
+.ch{background:var(--gd);color:#fff;padding:12px;display:flex;gap:10px;align-items:center}
+.cb{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:6px}
+.msg{max-width:78%;padding:8px 10px;border-radius:12px;font-size:15px;background:#fff;align-self:flex-start;word-break:break-word}.msg.me{background:#d9fdd3;align-self:flex-end}
+.msg img{max-width:100%;border-radius:8px;display:block}.msg audio{max-width:200px;height:36px}.msg small{display:block;font-size:10px;color:var(--m);margin-top:2px}
+.cf{display:flex;gap:6px;padding:8px;background:#f0f0f0;align-items:center}.cf input{margin:0;flex:1}
+.ib{width:42px;height:42px;border-radius:50%;border:0;background:var(--g);color:#fff;font-size:18px;flex:0 0 42px}.ib.rec{background:#dc2626}.ib.g{background:#fff;color:var(--k)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat{background:var(--gl);border-radius:var(--r);padding:12px;text-align:center}.stat b{font-size:26px;color:var(--gd);display:block}
+.note{font-size:12px;color:var(--m);text-align:center;padding:10px}
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:var(--k);color:#fff;padding:10px 16px;border-radius:10px;z-index:30;font-size:14px;max-width:90%}
+.bigst button{border:0;background:none;font-size:34px;color:#d1d5db}.bigst .on{color:#f59e0b}
+.empty{text-align:center;color:var(--m);padding:28px 10px}
+.mapbox{height:40vh;min-height:260px;isolation:isolate;background:#e5e7eb}.leaflet-container{font-family:inherit}
+.pin{width:34px;height:34px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 1px 5px #0007}.pin.on{background:#16a34a}.pin.off{background:#9ca3af}.pin.me{background:#000;color:#fff}
+
+:root{--gold:#f5c542}
+header{background:#fff;color:#000;border-bottom:1px solid var(--b)}header b i{color:var(--g)}
+.hero{background:radial-gradient(ellipse at 50% 0,#16a34a 0,#064e2b 45%,#031f12 100%);padding:34px 20px 34px}
+.hero h1{color:var(--gold);letter-spacing:1px}.hero h2{color:#fff;font-size:22px}.hero p{color:#bbf7d0}
+.feat{display:flex;justify-content:space-around;margin-top:22px;font-size:11px;color:#d1fae5}.feat span{display:block;font-size:22px;margin-bottom:2px}
+.btn.gold{background:linear-gradient(#fcd34d,#f5c542);color:#000;box-shadow:0 3px 10px #f5c54255}
+.banner{background:linear-gradient(135deg,#064e2b,#16a34a);color:#fff;border-radius:var(--r);padding:18px}.banner h3{color:#fff;font-size:19px}.banner p{color:#d1fae5;font-size:13px}
+.catrow{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:1px solid var(--b);border-radius:var(--r);padding:12px 14px;margin-bottom:8px;font-size:16px;font-weight:700;color:var(--k);text-align:right}.catrow .ic{font-size:24px}.catrow i{margin-inline-start:auto;color:var(--m);font-style:normal;font-size:20px}
+.mapcard{display:block;width:100%;text-align:right;background:linear-gradient(135deg,#e8f7ee,#cdeed9);border:1px solid #bbf7d0;border-radius:var(--r);padding:14px;margin:12px 0}.mapcard b{display:block;color:var(--gd);font-size:16px}.mapcard .pp{font-size:22px;letter-spacing:6px}
+body.dk{background:#000}body.dk #app{background:#050505;color:#fff}
+body.dk header,body.dk nav{background:#000;color:#fff;border-color:#14532d}body.dk header b i{color:#4ade80}
+body.dk .card{background:#0d0d0d;border-color:#14532d;color:#fff}body.dk .m,body.dk nav button,body.dk .empty{color:#9ca3af}body.dk nav .on{color:#4ade80}
+body.dk .badge{background:#052e16;color:#4ade80}body.dk .badge.w{background:#422006;color:#fbbf24}body.dk .badge.d{background:#450a0a;color:#fca5a5}
+body.dk .stat{background:#0d1f14;border:1px solid #14532d;color:#d1fae5}body.dk .stat b{color:#4ade80;text-shadow:0 0 12px #16a34a88}
+body.dk .btn.sm,body.dk .btn{box-shadow:0 0 0 1px #16a34a55}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="modal"></div>
+<script>
+/* ===== Osta Halan – نموذج أولي. البيانات في localStorage فقط (جهاز واحد). =====
+   طبقة DB معزولة لتسهيل استبدالها بـ Firebase لاحقاً (load/save). */
+const KEY='osta_halan_v1';
+const CATS=[{k:'plumbing',n:'سباكة',i:'🔧'},{k:'electric',n:'كهرباء',i:'💡'},{k:'ac',n:'تكييف',i:'❄️'},{k:'carpentry',n:'نجارة',i:'🪚'},{k:'paint',n:'نقاشة',i:'🎨'}];
+/* إعدادات الدولة: لإضافة دولة جديدة أضف مدخلاً هنا (الحدود، صيغة الهاتف) وغيّر CONFIG — لا توجد مدينة أو محافظة ثابتة في الكود. */
+const COUNTRIES={EG:{name:'مصر',bounds:[[21.9,24.6],[31.9,37.0]],phone:/^01\d{9}$/,phoneHint:'11 رقم يبدأ بـ 01'}};
+const CONFIG=COUNTRIES.EG;
+const $=(s,e=document)=>e.querySelector(s);
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cat=k=>CATS.find(c=>c.k===k)||{n:'—',i:'🛠️'};
+const fd=t=>t?new Date(t).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}):'—';
+/* ==========================================================================
+   طبقة البيانات (Data Layer) — الواجهة لا تستخدم localStorage ولا Firebase مباشرة.
+   الواجهة تتعامل فقط مع الوحدات: Auth · Users · Clients · Crafters · Requests · Offers · Chats · Reviews · Complaints · Media · Admin
+   وكل وحدة تكتب عبر Backend (محوّل). القراءة متزامنة من نسخة في الذاكرة (Store.state)، والكتابة تُحفظ عبر Backend.commit.
+   عند الربط الحقيقي: انقل الأقسام [1..5] إلى ملفات data/*.js (ES modules) دون المساس بكود الواجهة.
+   ========================================================================== */
+
+/* [1] الإعدادات */
+const APP_CONFIG={backend:'local'};   // 'local' = تجريبي محلي (الافتراضي) | 'firebase' = بعد إكمال FirebaseBackend
+const FIREBASE_CONFIG=null;            // TODO: ألصق إعداد تطبيق الويب من Firebase Console (Project settings → Your apps). لا تضع قيماً وهمية.
+const Store={state:null};              // {session,users,reqs,chats,complaints} — نسخة الذاكرة
+const persist=(col,id,doc)=>Promise.resolve(Backend.commit(col,id,doc)).catch(e=>toast('تعذر الحفظ: '+(e.message||e)));
+
+/* [2] المحوّل المحلي (النسخة التجريبية الحالية — يعمل دون Firebase) */
+const Seed={make:()=>seed(),migrate(d){d.chats=d.chats||{};d.complaints=d.complaints||[];
+d.users.forEach(u=>{if(u.loc&&u.loc.sim){delete u.loc;u.avail=false}if(u.avail&&u.loc&&u.share===undefined)u.share=true;if(u.role==='p'){u.radius=u.radius||10;delete u.areas}});
+  d.reqs.forEach(r=>{if(r.area){r.addr=r.addr||r.area;delete r.area}if(r.id==='r1'&&!r.loc)r.addr='طلب تجريبي (بدون موقع)'})}};
+const LocalBackend={name:'local',label:'تجريبي محلي (localStorage على هذا الجهاز)',
+  async init(){},
+  async load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}d=d||Seed.make();Seed.migrate(d);return d},
+  commit(){try{localStorage.setItem(KEY,JSON.stringify(Store.state));return true}catch(e){toast('المساحة ممتلئة: لم يتم حفظ آخر تغيير');return false}},
+  remove(){return this.commit()},
+  subscribe(){return()=>{}},
+  media:{async put(path,dataUrl){return dataUrl}},
+  auth:{
+    user(){const s=Store.state.session;return !s?null:s.role==='a'?{id:'admin',role:'a',name:'مدير المنصة'}:Users.byId(s.uid)||null},
+    async signIn(role,name,phone){let u=Users.byPhone(phone,role);
+      if(!u){if(!name)return{error:'اكتب اسمك لإنشاء الحساب'};u=role==='p'?Crafters.create(name,phone):Clients.create(name,phone)}
+      if(u.status==='suspended')return{error:'هذا الحساب موقوف'};
+      Store.state.session={role:u.role,uid:u.id};LocalBackend.commit();return{user:u}},
+    async signInDemo(id){const u=Users.byId(id);if(id!=='admin'&&!u)return false;Store.state.session=id==='admin'?{role:'a'}:{role:u.role,uid:id};LocalBackend.commit();return true},
+    async signOut(){Store.state.session=null;LocalBackend.commit()}}};
+
+/* [3] محوّل Firebase — هيكل فقط. لا يتصل بأي خدمة ولم يُنفَّذ بعد (راجع FIREBASE_SETUP.md). */
+const FirebaseBackend={name:'firebase',label:'Firebase',
+  async init(){
+    if(!FIREBASE_CONFIG)throw new Error('FIREBASE_CONFIG غير مضبوط');
+    throw new Error('محوّل Firebase لم يُنفَّذ بعد');
+    /* TODO(1) Auth: initializeApp(FIREBASE_CONFIG) عبر import() لوحدات Firebase modular بإصدار مثبّت، ثم getAuth().
+       TODO(2) Firestore: getFirestore() — النموذج: users, profiles, requests(+offers), chats(+messages), reviews, complaints, publicLocations, requests/{id}/live.
+       TODO(3) Storage: getStorage() — المسارات: avatars/{uid}, requests/{rid}, chats/{chatId}.
+       TODO(4) App Check قبل الإنتاج. لا تضع أي مفتاح سري (Admin SDK/Service Account) في هذا الملف أبداً. */
+  },
+  async load(){/* TODO: اقرأ بيانات المستخدم الحالي فقط (استعلامات مقيّدة بـ uid) وأعد كائناً بنفس شكل Store.state */},
+  commit(col,id,doc){/* TODO: setDoc(doc(db,col,id),doc,{merge:true}) — اربط الحقل offers بمجموعة requests/{id}/offers والرسائل بـ chats/{key}/messages */},
+  remove(col,id){/* TODO: deleteDoc */},
+  subscribe(cb){/* TODO: onSnapshot على المجموعات المسموحة، حدّث Store.state ثم استدعِ cb() */return()=>{}},
+  media:{async put(path,dataUrl){/* TODO: uploadString(ref(storage,path),dataUrl,'data_url') ثم getDownloadURL */throw new Error('Storage غير مُنفَّذ')}},
+  auth:{user(){/* TODO: ملف المستخدم من users/{auth.uid}؛ المدير عبر Custom Claim (admin:true) يُضبط من الخادم فقط */return null},
+    async signIn(role,name,phone){/* TODO: Phone Auth (reCAPTCHA + OTP) أو Email Link ثم إنشاء users/{uid} (+profiles/{uid} للصنايعي) */return{error:'تسجيل الدخول عبر Firebase غير مُنفَّذ بعد'}},
+    async signOut(){/* TODO: signOut(auth) */}}};
+
+let Backend=LocalBackend;
+async function bootBackend(){
+  if(APP_CONFIG.backend==='firebase'){try{await FirebaseBackend.init();Backend=FirebaseBackend}catch(e){Backend=LocalBackend;S.bootNote='تعذر تشغيل Firebase ('+e.message+'). يعمل التطبيق بالوضع التجريبي المحلي.'}}
+  await Backend.init();Store.state=await Backend.load();Backend.subscribe(()=>render())}
+
+/* [4] الوحدات (مستقلة عن الواجهة وعن نوع المحوّل) */
+const Auth={user:()=>Backend.auth.user(),signIn:(r,n,p)=>Backend.auth.signIn(r,n,p),signInDemo:id=>Backend.auth.signInDemo?Backend.auth.signInDemo(id):Promise.resolve(false),signOut:()=>Backend.auth.signOut()};
+const Users={all:()=>Store.state.users,byId:id=>Store.state.users.find(u=>u.id===id),byPhone:(ph,role)=>Store.state.users.find(u=>u.phone===ph&&u.role===role),
+  create(u){Store.state.users.push(u);persist('users',u.id,u);return u},
+  update(id,patch){const u=Users.byId(id);Object.assign(u,patch);persist('users',id,u);return u},
+  setStatus:(id,st)=>Users.update(id,{status:st})};
+const Clients={all:()=>Users.all().filter(u=>u.role==='c'),create:(name,phone)=>Users.create({id:uid(),role:'c',name,phone,status:'ok',photo:''})};
+const Crafters={all:()=>Users.all().filter(u=>u.role==='p'),approved:()=>Crafters.all().filter(p=>p.status==='ok'&&p.spec),
+  create:(name,phone)=>Users.create({id:uid(),role:'p',name,phone,status:'pending',spec:'',radius:10,bio:'',photo:''}),
+  updateProfile:(id,f)=>Users.update(id,f),
+  setBase:(u,b)=>Users.update(u.id,{base:{...b,t:Date.now()}}),
+  /* الموقع الحي: في Firebase يُكتب الموقع العام التقريبي في publicLocations/{uid} والدقيق فقط في requests/{id}/live (راجع FIREBASE_SETUP.md) */
+  setLocation:(u,pos)=>Users.update(u.id,{loc:{lat:pos.coords.latitude,lng:pos.coords.longitude,t:Date.now()}}),
+  startSharing:(u,pos,av)=>Users.update(u.id,{share:true,avail:av?true:!!u.avail,loc:{lat:pos.coords.latitude,lng:pos.coords.longitude,t:Date.now()}}),
+  stopSharing(u){delete u.loc;return Users.update(u.id,{share:false,avail:false})},
+  setAvail:(u,on)=>Users.update(u.id,{avail:on}),
+  live:()=>Crafters.approved().filter(u=>u.share&&fresh(u.loc))};
+const Requests={all:()=>Store.state.reqs,byId:id=>Store.state.reqs.find(r=>r.id===id),
+  create(r){Store.state.reqs.push(r);persist('requests',r.id,r);return r},
+  remove(id){Store.state.reqs=Store.state.reqs.filter(r=>r.id!==id);Promise.resolve(Backend.remove('requests',id)).catch(e=>toast('تعذر الحذف: '+(e.message||e)))},
+  setStatus(id,st){const r=Requests.byId(id);r.st=st;persist('requests',id,r)}};
+const Offers={add(rid,o){const r=Requests.byId(rid);r.offers.push(o);persist('requests',rid,r);return o},
+  choose(rid,oid){const r=Requests.byId(rid);r.chosen=r.offers.find(x=>x.id===oid).pid;r.st='accepted';persist('requests',rid,r)}};
+const Reviews={forCrafter:pid=>Requests.all().filter(r=>r.chosen===pid&&r.rate),all:()=>Requests.all().filter(r=>r.rate),
+  avg(pid){const a=Reviews.forCrafter(pid);return a.length?a.reduce((s,r)=>s+r.rate.n,0)/a.length:0},
+  add(rid,n,c){const r=Requests.byId(rid);r.rate={n,c};persist('requests',rid,r)}};
+const Chats={list:key=>Store.state.chats[key]||[],keysForCrafter:pid=>Object.keys(Store.state.chats).filter(x=>x.startsWith('dm-')&&x.endsWith(':'+pid)),
+  send(key,msg){(Store.state.chats[key]=Store.state.chats[key]||[]).push(msg);persist('chats',key,Store.state.chats[key])}};
+const Complaints={all:()=>Store.state.complaints,
+  add(c){const x={id:uid(),t:Date.now(),done:false,...c};Store.state.complaints.push(x);persist('complaints',x.id,x);return x},
+  resolve(id){const c=Store.state.complaints.find(x=>x.id===id);c.done=true;persist('complaints',id,c)}};
+const Media={put:(path,dataUrl)=>Backend.media.put(path,dataUrl)};   // محلياً يعيد الصورة كما هي؛ في Firebase يرفع إلى Storage ويعيد الرابط
+const Admin={resetLocalDemo(){if(Backend.name!=='local'){toast('إعادة الضبط متاحة في الوضع المحلي فقط');return false}
+  Store.state=Seed.make();Seed.migrate(Store.state);Store.state.session={role:'a'};LocalBackend.commit();return true}};
+
+/* [5] بيانات التجربة (تُستخدم في الوضع المحلي فقط ولا تُحمَّل أبداً مع Firebase) */
+function seed(){const t=Date.now(),P=(id,name,spec,bio)=>({id,role:'p',name,phone:'0100000000'+id.slice(1),spec,radius:10,bio,status:'ok',demo:1,photo:''});
+  return{session:null,
+  users:[P('p1','م. محمود السباك','plumbing','خبرة 10 سنوات في تأسيس وصيانة السباكة'),
+   P('p2','أحمد الكهربائي','electric','تأسيس وإصلاح أعطال الكهرباء'),
+   P('p3','خالد للتكييف','ac','تركيب وصيانة وشحن فريون'),
+   P('p4','عم سعيد النجار','carpentry','أبواب ومطابخ وتصليحات'),
+   P('p5','إسلام النقاش','paint','دهانات ومعجون وورق حائط'),
+   {id:'c1',role:'c',name:'عميل تجريبي',phone:'01100000000',status:'ok',demo:1}],
+  reqs:[{id:'r1',cid:'c1',cat:'plumbing',desc:'تسريب مياه أسفل حوض المطبخ',addr:'طلب تجريبي (بدون موقع)',imgs:[],st:'open',t:t-36e5,chosen:null,rate:null,
+   offers:[{id:'o1',pid:'p1',price:150,date:t+864e5,note:'أقدر أجي بكرة الصبح'}]}],
+  chats:{},complaints:[]}}
+let S={mf:{spec:'',rad:5,av:false,sim:false},tab:'home',sub:'stats',lr:'c',draft:{cat:'plumbing',imgs:[]},q:'',cf:'',ca:'',modal:null,rec:null};
+const cu=()=>Auth.user();
+const U=id=>Users.byId(id)||{name:'محذوف'};
+const rated=pid=>Reviews.forCrafter(pid);
+const avg=pid=>Reviews.avg(pid);
+const stars=n=>'<span class="st">'+'★'.repeat(Math.round(n))+'☆'.repeat(5-Math.round(n))+'</span>';
+const av=u=>`<div class="av">${u.photo?`<img src="${u.photo}">`:esc((u.name||'؟')[0])}</div>`;
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function shrink(file,max,cb){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.65))};i.onerror=()=>toast('تعذر قراءة الصورة');i.src=r.result};r.readAsDataURL(file)}
+const catOpts=(sel,all)=>(all?'<option value="">كل التخصصات</option>':'')+CATS.map(c=>`<option value="${c.k}" ${c.k===sel?'selected':''}>${c.i} ${c.n}</option>`).join('');
+
+/* ===== العرض ===== */
+function render(){const u=cu();
+  document.body.classList.toggle('dk',!!u&&u.role==='a');
+  if(S.map){S.map.remove();S.map=null}
+  $('#app').innerHTML=u?header(u)+'<main>'+view(u)+'</main>'+nav(u):login();
+  $('#modal').innerHTML=S.modal?modal():'';
+  const cb=$('.cb');if(cb)cb.scrollTop=cb.scrollHeight;
+  if(S.modal&&S.modal.t==='map')initMap();else if(S.modal&&S.modal.t==='pick')initPick();ensureTrack()}
+const LOGO=(sz=40,c='currentColor',a='#f5c542')=>`<svg width="${sz}" height="${sz}" viewBox="0 0 48 48" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 23 24 7l18 16"/><path d="M11 20v21h26V20"/><path d="M19 33l9-9" stroke="${a}"/><circle cx="31" cy="21" r="4" stroke="${a}"/></svg>`;
+function login(){return `<div class="hero">${LOGO(78,'#fff')}<h1>Osta Halan</h1><h2>أسطى حالاً</h2><p>جودة .. سرعة .. ثقة</p><p style="font-size:13px;margin-top:4px">صيانة منزلية قريبة منك في كل ${CONFIG.name}</p>
+<div class="feat"><div><span>🛡️</span>أمان وموثوقية</div><div><span>⭐</span>تقييمات مميزة</div><div><span>⚡</span>استجابة سريعة</div><div><span>🤝</span>خدمة احترافية</div></div></div>
+<main style="background:#fff;border-radius:22px 22px 0 0;margin-top:-16px;position:relative"><div class="card"><div class="seg"><button data-a="lr" data-id="c" class="${S.lr==='c'?'on':''}">أنا عميل</button><button data-a="lr" data-id="p" class="${S.lr==='p'?'on':''}">أنا صنايعي</button></div>
+<label>الاسم (للحساب الجديد)</label><input id="ln" placeholder="مثال: محمد أحمد">
+<label>رقم الموبايل</label><input id="lp" inputmode="numeric" placeholder="01xxxxxxxxx" maxlength="11">
+<button class="btn gold" data-a="login">دخول / إنشاء حساب</button></div>
+${Backend.name==='local'?`<div class="card"><h3>تجربة سريعة بحسابات تجريبية</h3><div class="row"><button class="btn sm o sp" data-a="demo" data-id="c1">عميل</button><button class="btn sm o sp" data-a="demo" data-id="p1">صنايعي</button><button class="btn sm k sp" data-a="demo" data-id="admin">مدير</button></div></div>`:''}
+<p class="note">نموذج أولي: لا يوجد تحقق حقيقي من الهوية، والبيانات تُحفظ على هذا الجهاز فقط والحسابات المعروضة تجريبية.</p><p class="note">وضع البيانات: ${Backend.label}${S.bootNote?'<br>'+esc(S.bootNote):''}</p></main>`}
+function header(u){return `<header>${LOGO(30,'currentColor','#16a34a')}<b>أسطى حالاً<i>Osta Halan</i></b><span class="badge">${{c:'عميل',p:'صنايعي',a:'مدير'}[u.role]}</span><button class="btn sm k" data-a="logout">خروج</button></header>`}
+const NAVS={c:[['home','🏠','الرئيسية'],['pros','👷','الصنايعية'],['new','➕','طلب جديد'],['orders','📋','طلباتي']],
+ p:[['jobs','🔔','طلبات'],['mine','🧰','شغلي'],['rev','⭐','تقييماتي'],['prof','👤','ملفي']],
+ a:[['stats','📊','إحصائيات'],['users','👥','الحسابات'],['reqs','📋','الطلبات'],['revs','⭐','التقييمات'],['comp','⚠️','الشكاوى']]};
+function nav(u){const d={c:'home',p:'jobs',a:'stats'}[u.role];if(!NAVS[u.role].some(n=>n[0]===S.tab))S.tab=d;
+  return '<nav>'+NAVS[u.role].map(n=>`<button class="${S.tab===n[0]?'on':''}" data-a="tab" data-id="${n[0]}"><span>${n[1]}</span>${n[2]}</button>`).join('')+'</nav>'}
+function view(u){return(V[u.role]||{})[S.tab]?.(u)||''}
+
+const proCard=p=>`<div class="card"><div class="row">${av(p)}<div class="sp"><b>${esc(p.name)}</b> ${p.status!=='ok'?'<span class="badge w">قيد المراجعة</span>':''}<div class="m">${cat(p.spec).i} ${cat(p.spec).n} • نطاق الخدمة ${p.radius||10} كم</div><div>${stars(avg(p.id))} <span class="m">(${rated(p.id).length})</span></div></div></div>
+<div class="m" style="margin:6px 0">${esc(p.bio||'')}</div><div class="row"><button class="btn sm o" data-a="pro" data-id="${p.id}">الملف والتقييمات</button><button class="btn sm" data-a="order" data-id="${p.spec}">اطلب ${cat(p.spec).n}</button></div></div>`;
+function prosList(){const q=S.q.trim();const l=Users.all().filter(p=>p.role==='p'&&p.status==='ok'&&p.spec&&(!S.cf||p.spec===S.cf)&&(!S.ca||(p.areas||[]).includes(S.ca))&&(!q||(p.name+cat(p.spec).n).includes(q)));
+  return l.length?l.map(proCard).join(''):'<div class="empty">لا يوجد صنايعية بهذه المواصفات</div>'}
+function reqCard(r,u){const c=cat(r.cat),ch=r.chosen?U(r.chosen):null,sb={open:['بانتظار الاختيار','w'],accepted:['جاري التنفيذ',''],done:['منتهي','k']}[r.st];
+  let h=`<div class="card"><div class="row"><b class="sp">${c.i} ${c.n}</b><span class="badge ${sb[1]}">${sb[0]}</span></div><p style="margin:6px 0">${esc(r.desc)}</p><div class="m">📍 ${esc(locTxt(r))} • ${fd(r.t)}</div>${r.imgs.length?'<div class="thumbs">'+r.imgs.map(i=>`<img src="${i}">`).join('')+'</div>':''}`;
+  if(r.st==='open'){const o=[...r.offers].sort((a,b)=>a.price-b.price),best=o.length&&Math.min(...o.map(x=>x.price)),top=o.length&&Math.max(...o.map(x=>avg(x.pid)));
+    h+=o.length?`<h3 style="margin-top:10px">العروض (${o.length}) — مرتبة من الأرخص</h3>`+o.map(x=>{const p=U(x.pid);return `<div class="offer ${x.price===best?'best':''}"><div class="row">${av(p)}<div class="sp"><b>${esc(p.name)}</b><div>${stars(avg(p.id))} <span class="m">(${rated(p.id).length})</span></div></div><div class="price">${x.price} ج</div></div>
+<div class="m">🗓 الزيارة: ${fd(x.date)}</div>${x.note?`<div class="m">${esc(x.note)}</div>`:''}<div class="row" style="margin-top:6px">${x.price===best?'<span class="badge">الأرخص</span>':''}${avg(x.pid)&&avg(x.pid)===top?'<span class="badge">الأعلى تقييماً</span>':''}<span class="sp"></span><button class="btn sm o" data-a="chat" data-id="${r.id}:${x.pid}">💬 محادثة</button><button class="btn sm" data-a="choose" data-id="${r.id}:${x.id}">اختيار</button></div></div>`}).join(''):'<div class="empty">لم تصل عروض بعد. سيظهر الصنايعية المناسبون طلبك.</div>';
+    h+=`<div class="row" style="margin-top:8px"><button class="btn sm r" data-a="cancel" data-id="${r.id}">إلغاء الطلب</button></div>`}
+  else{const of=r.offers.find(x=>x.pid===r.chosen);h+=`<div class="offer best"><div class="row">${av(ch)}<div class="sp"><b>${esc(ch.name)}</b><div class="m">📞 ${esc(ch.phone)}</div></div><div class="price">${of?.price} ج</div></div><div class="m">🗓 ${fd(of?.date)}</div></div>
+<div class="row" style="margin-top:8px"><button class="btn sm o" data-a="chat" data-id="${r.id}:${r.chosen}">💬 محادثة</button>${r.st==='accepted'?`<button class="btn sm" data-a="finish" data-id="${r.id}">تم الانتهاء</button>`:''}${u.role==='c'&&r.st==='done'&&!r.rate?`<button class="btn sm" data-a="rate" data-id="${r.id}">قيّم الصنايعي</button>`:''}${u.role==='p'&&r.loc?`<a class="btn sm o" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${r.loc.lat}&mlon=${r.loc.lng}#map=17/${r.loc.lat}/${r.loc.lng}">🧭 موقع العميل</a>`:''}${u.role==='c'?`<button class="btn sm k" data-a="comp" data-id="${r.id}">شكوى</button>`:''}</div>
+${r.rate?`<div style="margin-top:8px">${stars(r.rate.n)} <span class="m">${esc(r.rate.c)}</span></div>`:''}`}
+  return h+'</div>'}
+
+const V={
+ c:{
+  home:u=>`<div class="banner"><h3>اختر الخدمة المناسبة</h3><p>أهلاً ${esc(u.name)} — نوصلك بأقرب صنايعي إليك</p></div>
+   <button class="btn gold" style="margin:12px 0 0" data-a="mapopen">🗺️ ابحث عن صنايعي على الخريطة</button>
+   <button class="mapcard" data-a="mapopen"><span class="pp">📍🔧⚡🎨</span><b>الصنايعية القريبون منك</b><span class="m">حسب موقعك الحالي (GPS) أو موقع تحدده على الخريطة</span></button>
+   <div class="row" style="margin-bottom:12px"><input class="sp" id="hq" placeholder="ابحث عن صنايعي أو خدمة" style="margin:0"><button class="btn sm" data-a="hsearch">بحث</button></div>
+   ${CATS.map(c=>`<button class="catrow" data-a="order" data-id="${c.k}"><span class="ic">${c.i}</span>${c.n}<i>‹</i></button>`).join('')}
+   <h3 style="margin-top:12px">أفضل الصنايعية تقييماً</h3>${Users.all().filter(p=>p.role==='p'&&p.status==='ok'&&p.spec).sort((a,b)=>avg(b.id)-avg(a.id)).slice(0,3).map(proCard).join('')}
+   <p class="note">الصنايعية والعروض الظاهرة في القائمة حسابات تجريبية.</p>`,
+  pros:()=>`<input id="sq" placeholder="ابحث بالاسم أو الخدمة" value="${esc(S.q)}"><button class="btn k" style="margin-bottom:8px" data-a="mapopen">🗺️ ابحث عن صنايعي على الخريطة</button><select id="sc">${catOpts(S.cf,1)}</select><div id="list">${prosList()}</div>`,
+  new:()=>{const d=S.draft;return `<div class="card"><h3>طلب صيانة جديد</h3><label>نوع الخدمة</label><select id="nc">${catOpts(d.cat)}</select>
+   <label>موقع الخدمة</label><div class="row"><button class="btn sm o" data-a="gpsreq">📍 موقعي الحالي</button><button class="btn sm o" data-a="pickreq">🗺️ اختيار من الخريطة</button></div>
+   <div class="m" style="margin:6px 0">${d.loc?'✅ تم تحديد الموقع ('+(d.loc.src==='gps'?'GPS':'يدوي')+') — يمكنك تغييره':'لم يتم تحديد الموقع بعد'}</div>
+   <input id="na" placeholder="عنوان أو علامة مميزة (اختياري)" value="${esc(d.addr||'')}">
+   <label>وصف المشكلة</label><textarea id="nd" placeholder="اشرح المشكلة بالتفصيل">${esc(d.desc||'')}</textarea><label>صور المشكلة (اختياري)</label><input type="file" id="ni" accept="image/*" multiple><div class="thumbs" id="prev">${d.imgs.map(i=>`<img src="${i}">`).join('')}</div>
+   <button class="btn gold" data-a="submit">إرسال الطلب واستقبال العروض</button></div>`},
+  orders:u=>{const l=Requests.all().filter(r=>r.cid===u.id).sort((a,b)=>b.t-a.t);return l.length?l.map(r=>reqCard(r,u)).join(''):'<div class="empty">لا توجد طلبات بعد. اضغط «طلب جديد» للبدء.</div>'}},
+ p:{
+  jobs:u=>availCard(u)+dchats(u)+V.p.jobs0(u),
+  jobs0:u=>{if(!u.spec)return '<div class="empty">حدد تخصصك من تبويب «ملفي» لتستقبل الطلبات.</div>';
+   const me=myPos(u);
+   if(!me)return `<div class="card"><h3>حدد موقع عملك</h3><p class="m">لنعرض لك الطلبات القريبة منك. هذا الموقع لا يظهر للعملاء.</p><div class="row" style="margin-top:8px"><button class="btn sm" data-a="setbase">📍 موقعي الحالي</button><button class="btn sm o" data-a="pickbase">🗺️ من الخريطة</button></div></div>`;
+   const rad=u.radius||10,l=Requests.all().filter(r=>r.st==='open'&&(r.offers.some(o=>o.pid===u.id)||r.cat===u.spec&&(!r.loc||dist(me,r.loc)<=rad))).map(r=>({r,d:r.loc?dist(me,approx(r.loc)):null})).sort((a,b)=>(a.d??1e9)-(b.d??1e9));
+   return (u.status!=='ok'?'<div class="card"><span class="badge w">حسابك قيد مراجعة الإدارة</span> <span class="m">لا يمكنك تقديم عروض قبل الموافقة.</span></div>':'')+`<div class="m" style="margin-bottom:8px">طلبات ${cat(u.spec).n} ضمن ${rad} كم حول ${me.live?'موقعك الحالي':'موقع عملك'} <button class="btn sm o" data-a="setbase">تحديث GPS</button> <button class="btn sm o" data-a="pickbase">🗺️ تغيير</button></div>`+(l.length?l.map(({r,d})=>{const o=r.offers.find(x=>x.pid===u.id);
+    return `<div class="card"><div class="row"><b class="sp">${cat(r.cat).i} ${cat(r.cat).n}</b><span class="m">${d!=null?'≈ '+fmtD(d):'الموقع غير محدد'}</span></div><p style="margin:6px 0">${esc(r.desc)}</p>${r.addr?`<div class="m">📍 ${esc(r.addr)}</div>`:''}${r.imgs.length?'<div class="thumbs">'+r.imgs.map(i=>`<img src="${i}">`).join('')+'</div>':''}
+    ${o?`<div class="offer best"><b>عرضك: ${o.price} ج</b><div class="m">الزيارة: ${fd(o.date)}</div><button class="btn sm o" style="margin-top:6px" data-a="chat" data-id="${r.id}:${u.id}">💬 محادثة العميل</button></div>`
+    :`<label>سعرك (جنيه)</label><input id="op${r.id}" type="number" min="1"><label>موعد الزيارة</label><input id="od${r.id}" type="datetime-local"><input id="on${r.id}" placeholder="ملاحظة (اختياري)"><button class="btn" data-a="offer" data-id="${r.id}" ${u.status!=='ok'?'disabled':''}>إرسال العرض</button>`}</div>`}).join(''):'<div class="empty">لا توجد طلبات مناسبة ضمن نطاقك الآن. يمكنك زيادة النطاق من «ملفي».</div>')},
+  mine:u=>{const l=Requests.all().filter(r=>r.chosen===u.id).sort((a,b)=>b.t-a.t);return l.length?l.map(r=>reqCard(r,u).replace(/<span class="m">📞[^<]*<\/span>/,'')).join(''):'<div class="empty">لا توجد طلبات مقبولة بعد.</div>'},
+  rev:u=>{const l=rated(u.id);return `<div class="card" style="text-align:center"><div class="price">${avg(u.id).toFixed(1)} / 5</div>${stars(avg(u.id))}<div class="m">${l.length} تقييم</div></div>`+(l.map(r=>`<div class="card">${stars(r.rate.n)}<p>${esc(r.rate.c||'بدون تعليق')}</p><div class="m">${esc(U(r.cid).name)}</div></div>`).join('')||'<div class="empty">لا توجد تقييمات بعد.</div>')},
+  prof:u=>availCard(u)+`<div class="card"><div class="row">${av(u)}<div class="sp"><b>${esc(u.name)}</b><div class="m">${esc(u.phone)}</div></div></div><label style="margin-top:10px">الصورة الشخصية</label><input type="file" id="pf" accept="image/*">
+   <label>الاسم</label><input id="pn" value="${esc(u.name)}"><label>التخصص</label><select id="ps"><option value="">اختر</option>${catOpts(u.spec)}</select><label>نطاق الخدمة حول موقعك</label><select id="pr">${[5,10,20,50].map(r=>`<option value="${r}" ${(u.radius||10)===r?'selected':''}>${r} كم</option>`).join('')}</select>
+   <label>موقع العمل (لمطابقة الطلبات، لا يظهر للعملاء)</label><div class="row" style="margin-bottom:8px"><span class="m sp">${u.base?'✅ محدد ('+(u.base.src==='gps'?'GPS':'يدوي')+')':'غير محدد'}</span><button class="btn sm o" data-a="setbase">📍 GPS</button><button class="btn sm o" data-a="pickbase">🗺️ خريطة</button></div>
+   <label>نبذة عنك</label><textarea id="pb">${esc(u.bio||'')}</textarea><button class="btn" data-a="saveprof">حفظ الملف</button>${u.status!=='ok'?'<p class="note">حالة الحساب: بانتظار موافقة الإدارة</p>':''}</div>`},
+ a:{
+  stats:()=>{const r=Requests.all(),all=Crafters.all();const rt=r.filter(x=>x.rate);
+   return `<div class="grid"><div class="stat"><b>${Clients.all().length}</b>عملاء</div><div class="stat"><b>${all.length}</b>صنايعية</div><div class="stat"><b>${all.filter(p=>p.status==='pending').length}</b>حسابات للمراجعة</div><div class="stat"><b>${r.length}</b>إجمالي الطلبات</div>
+   <div class="stat"><b>${r.filter(x=>x.st==='open').length}</b>مفتوحة</div><div class="stat"><b>${r.filter(x=>x.st==='done').length}</b>منتهية</div><div class="stat"><b>${rt.length?(rt.reduce((s,x)=>s+x.rate.n,0)/rt.length).toFixed(1):'—'}</b>متوسط التقييم</div><div class="stat"><b>${Complaints.all().filter(c=>!c.done).length}</b>شكاوى مفتوحة</div></div>
+   <button class="btn r" style="margin-top:14px" data-a="reset">إعادة ضبط البيانات التجريبية</button>`},
+  users:()=>Users.all().map(u=>`<div class="card"><div class="row">${av(u)}<div class="sp"><b>${esc(u.name)}</b><div class="m">${u.role==='c'?'عميل':'صنايعي • '+cat(u.spec).n} • ${esc(u.phone)}</div></div><span class="badge ${u.status==='ok'?'':u.status==='pending'?'w':'d'}">${{ok:'مفعّل',pending:'للمراجعة',suspended:'موقوف'}[u.status]}</span></div>
+   <div class="row" style="margin-top:8px">${u.status!=='ok'?`<button class="btn sm" data-a="ust" data-id="${u.id}:ok">موافقة</button>`:''}${u.status!=='suspended'?`<button class="btn sm r" data-a="ust" data-id="${u.id}:suspended">إيقاف</button>`:''}</div></div>`).join(''),
+  reqs:()=>Requests.all().map(r=>`<div class="card"><div class="row"><b class="sp">${cat(r.cat).i} ${cat(r.cat).n} — ${esc(U(r.cid).name)}</b><span class="badge">${{open:'مفتوح',accepted:'جاري',done:'منتهي'}[r.st]}</span></div><p>${esc(r.desc)}</p><div class="m">${esc(locTxt(r))} • ${r.offers.length} عروض${r.chosen?' • الصنايعي: '+esc(U(r.chosen).name):''}</div></div>`).join('')||'<div class="empty">لا توجد طلبات.</div>',
+  revs:()=>Requests.all().filter(r=>r.rate).map(r=>`<div class="card">${stars(r.rate.n)} <b>${esc(U(r.chosen).name)}</b><p>${esc(r.rate.c||'بدون تعليق')}</p><div class="m">من: ${esc(U(r.cid).name)}</div></div>`).join('')||'<div class="empty">لا توجد تقييمات.</div>',
+  comp:()=>Complaints.all().map(c=>`<div class="card"><div class="row"><b class="sp">${esc(U(c.cid).name)} ضد ${esc(U(c.pid).name)}</b><span class="badge ${c.done?'':'w'}">${c.done?'تم الحل':'مفتوحة'}</span></div><p>${esc(c.txt)}</p><div class="m">${fd(c.t)}</div>${c.done?'':`<button class="btn sm" style="margin-top:6px" data-a="resolve" data-id="${c.id}">تحديد كمحلولة</button>`}</div>`).join('')||'<div class="empty">لا توجد شكاوى.</div>'}
+};
+
+/* ===== النوافذ والمحادثة ===== */
+function modal(){const m=S.modal;
+  if(m.t==='pro'){const p=U(m.id);return `<div class="ov" data-a="close"><div class="sheet" onclick="event.stopPropagation()"><div class="row">${av(p)}<div class="sp"><b>${esc(p.name)}</b><div class="m">${cat(p.spec).n}</div></div>${stars(avg(p.id))}</div><p style="margin:8px 0">${esc(p.bio||'')}</p><div class="m">نطاق الخدمة: ${p.radius||10} كم</div><h3 style="margin-top:12px">التقييمات</h3>${rated(p.id).map(r=>`<div class="card">${stars(r.rate.n)}<p>${esc(r.rate.c||'بدون تعليق')}</p></div>`).join('')||'<div class="empty">لا توجد تقييمات بعد</div>'}<button class="btn k" data-a="close">إغلاق</button></div></div>`}
+  if(m.t==='pick')return `<div class="ov"><div class="sheet full" style="background:#fff"><div class="ch"><button class="ib g" data-a="pickclose">→</button><b class="sp">${m.target==='req'?'حدد موقع الخدمة':'حدد موقع عملك'}</b></div><div id="pmap" class="mapbox" style="flex:1;height:auto"></div><div style="padding:10px"><div class="m" id="pst">اضغط على الخريطة لاختيار الموقع، أو استخدم GPS.</div><div class="row" style="margin-top:8px"><button class="btn sm o sp" data-a="plocate">📍 موقعي الحالي</button><button class="btn sm sp" data-a="pconfirm">تأكيد الموقع</button></div></div></div></div>`;
+  if(m.t==='map')return `<div class="ov"><div class="sheet full" style="background:#fff"><div class="ch"><button class="ib g" data-a="close">→</button><b class="sp">الصنايعية على الخريطة</b></div><div style="overflow:auto;flex:1">
+  <div style="padding:8px"><div class="row"><select id="mfs" class="sp" style="margin:0">${catOpts(S.mf.spec,1)}</select><select id="mfr" class="sp" style="margin:0">${[2,5,10,20].map(r=>`<option value="${r}" ${r===S.mf.rad?'selected':''}>نطاق ${r} كم</option>`).join('')}</select></div>
+  <div class="row" style="margin-top:6px"><label class="chip ${S.mf.av?'on':''}" style="margin:0;color:inherit"><input type="checkbox" id="mfa" style="display:none" ${S.mf.av?'checked':''}>🟢 المتاحون الآن فقط</label><label class="chip ${S.mf.sim?'on':''}" style="margin:0;color:inherit"><input type="checkbox" id="mfd" style="display:none" ${S.mf.sim?'checked':''}>وضع المحاكاة</label><button class="btn sm o" data-a="locate">📍 موقعي</button></div>
+  <div class="m" id="mstat" style="margin-top:6px"></div><div class="m">موقعك لا يُحفظ ولا يُشارك مع أحد. مواقع الصنايعية تقريبية (نحو 500 م) وتظهر فقط إذا تحدثت خلال آخر 5 دقائق. «وضع المحاكاة» يضع صنايعية تجريبيين حول موقعك للاختبار فقط ولا يُحفظون.</div></div>
+  <div id="map" class="mapbox"></div><div id="mlist" style="padding:10px"></div></div></div></div>`;
+  if(m.t==='rate')return `<div class="ov"><div class="sheet"><h3>قيّم الصنايعي</h3><div class="bigst" style="text-align:center">${[1,2,3,4,5].map(n=>`<button data-a="star" data-id="${n}" class="${n<=m.n?'on':''}">★</button>`).join('')}</div><textarea id="rc" placeholder="اكتب تعليقك (اختياري)"></textarea><button class="btn" data-a="saverate">إرسال التقييم</button><button class="btn k" style="margin-top:8px" data-a="close">إلغاء</button></div></div>`;
+  if(m.t==='comp')return `<div class="ov"><div class="sheet"><h3>تقديم شكوى</h3><textarea id="ct" placeholder="اشرح الشكوى"></textarea><button class="btn" data-a="savecomp">إرسال الشكوى للإدارة</button><button class="btn k" style="margin-top:8px" data-a="close">إلغاء</button></div></div>`;
+  if(m.t==='chat'){const [rid,pid]=m.id.split(':'),r=Requests.all().find(x=>x.id===rid),me=cu(),other=me.role==='c'?U(pid):U(rid.startsWith('dm-')?rid.slice(3):r.cid),msgs=Chats.list(m.id);
+    return `<div class="ov"><div class="sheet full"><div class="ch"><button class="ib g" data-a="close">→</button>${av(other)}<b class="sp">${esc(other.name)}<div class="m" style="color:#bbf7d0">${cat(r?r.cat:U(pid).spec).n}</div></b></div>
+    <div class="cb">${msgs.map(x=>`<div class="msg ${x.from===me.id?'me':''}">${x.k==='i'?`<img src="${x.v}">`:x.k==='a'?`<audio controls src="${x.v}"></audio>`:esc(x.v)}<small>${new Date(x.t).toLocaleTimeString('ar-EG',{timeStyle:'short'})}</small></div>`).join('')||'<div class="empty">ابدأ المحادثة</div>'}</div>
+    <div class="cf"><label class="ib g" style="margin:0;display:flex;align-items:center;justify-content:center;color:inherit">📎<input type="file" id="cfile" accept="image/*" style="display:none"></label><input id="cin" placeholder="اكتب رسالة"><button class="ib ${S.rec?'rec':'g'}" data-a="mic" id="mic">🎤</button><button class="ib" data-a="send">➤</button></div></div></div>`}
+  return ''}
+async function pushMsg(k,v){const key=S.modal.id,id=uid();if(k!=='t')v=await Media.put('chats/'+key.replace(':','_')+'/'+id,v);Chats.send(key,{id,from:cu().id,k,v,t:Date.now()});render()}
+
+/* ===== الموقع والخريطة (Leaflet + OpenStreetMap) =====
+   - لا توجد مدينة أو محافظة ثابتة: الخريطة تبدأ بحدود الدولة (CONFIG.bounds) ثم تنتقل لموقع المستخدم.
+   - موقع العميل يبقى في الذاكرة فقط ولا يُحفظ ولا يُشارك.
+   - موقع الصنايعي الحي يُحفظ فقط أثناء «مشاركة الموقع»، ولا يُعرض إلا إذا تحدث خلال TTL؛ ويظهر للعملاء بدقة ~500 م، والدقيق فقط لعميل لديه طلب نشط معه.
+   - موقع عمل الصنايعي (base) يُستخدم لمطابقة الطلبات فقط ولا يظهر لأحد.
+   - وحدة Crafters عبر Backend هي نقطة الربط مع Firebase لاحقاً (Firestore + geohash/GeoFire + onSnapshot). حالياً البيانات محلية على هذا الجهاز، فلا يوجد بحث مباشر بين أجهزة مختلفة قبل ربط قاعدة بيانات.
+   - «وضع المحاكاة» (اختياري ومطفأ افتراضياً) يولّد صنايعية تجريبيين حول موقع العميل للاختبار فقط، ولا يُحفظون. */
+const TTL=5*60*1000,GEO_OPTS={enableHighAccuracy:true,timeout:12000,maximumAge:3e4};
+const SIM=[['p1',.6,40,1],['p2',1.8,150,1],['p3',3.2,230,1],['p4',4.6,310,0],['p5',7.5,95,0]];
+const fresh=l=>!!l&&Date.now()-l.t<=TTL;
+const isAvail=p=>!!(p.avail&&p.share&&fresh(p.loc));
+const dist=(a,b)=>{const r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dg=r(b.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dg/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+const fmtD=k=>k<1?Math.max(10,Math.round(k*100)*10)+' م':k.toFixed(1)+' كم';
+const approx=l=>({lat:Math.round(l.lat/.005)*.005,lng:Math.round(l.lng/.005)*.005});
+const exactOk=p=>{const u=cu();return !!u&&u.role==='c'&&Requests.all().some(r=>r.cid===u.id&&r.chosen===p.id&&r.st==='accepted')};
+const ago=l=>l.sim?'محاكاة تجريبية':(m=>m<1?'الآن':'منذ '+m+' دقيقة')(Math.floor((Date.now()-l.t)/6e4));
+const locTxt=r=>(r.addr||r.area||'')+(r.loc?(r.addr?' • ':'')+'موقع محدد على الخريطة':'')||'—';
+const myPos=u=>u.share&&fresh(u.loc)?{lat:u.loc.lat,lng:u.loc.lng,live:true}:(u.base?{lat:u.base.lat,lng:u.base.lng}:null);
+function availCard(u){const live=u.share&&fresh(u.loc);return `<div class="card"><b>${isAvail(u)?'🟢 متاح الآن':live?'🟡 ظاهر للعملاء (غير متاح)':'⚪ موقعك غير مشارك'}</b><div class="row" style="margin:8px 0"><button class="btn sm ${u.share?'k':''}" data-a="share">${u.share?'إيقاف مشاركة الموقع':'مشاركة موقعي'}</button><button class="btn sm ${u.avail?'r':''}" data-a="avail">${u.avail?'إيقاف «متاح الآن»':'متاح الآن'}</button></div><p class="m">${u.share&&u.loc?'آخر تحديث لموقعك: '+ago(u.loc)+'. ':''}عند المشاركة يرى العملاء موقعك التقريبي (نحو 500 م) أثناء فتح التطبيق فقط، ولا يرى موقعك الدقيق إلا العميل الذي اختارك لطلب نشط. يختفي موقعك تلقائياً إذا لم يتحدث لمدة 5 دقائق.</p></div>`}
+function dchats(u){const k=Chats.keysForCrafter(u.id);return k.length?`<div class="card"><h3>رسائل مباشرة من العملاء</h3>${k.map(x=>`<button class="btn sm o" style="margin:2px" data-a="chat" data-id="${x}">💬 ${esc(U(x.slice(3).split(':')[0]).name)}</button>`).join('')}</div>`:''}
+function ensureTrack(){const u=cu();if(u&&u.role==='p'&&u.share){if(!S.tr)startTrack()}else if(S.tr)stopTrack()}
+function tick(){const u=cu();if(!u||u.role!=='p'||!u.share)return stopTrack();navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>Crafters.setLocation(u,p),()=>{},GEO_OPTS)}
+function startTrack(){stopTrack();S.tr=setInterval(tick,6e4);tick()}
+function stopTrack(){clearInterval(S.tr);S.tr=null}
+function startShare(u,av){if(!navigator.geolocation)return toast('المتصفح لا يدعم تحديد الموقع');
+  navigator.geolocation.getCurrentPosition(p=>{Crafters.startSharing(u,p,av);render();toast(av?'أنت الآن متاح للعملاء':'تم تفعيل مشاركة موقعك')},()=>toast('لم يتم السماح بالموقع، لا يمكن تفعيل المشاركة'),GEO_OPTS)}
+function saveDraft(){if($('#nc')){S.draft.cat=$('#nc').value;S.draft.addr=$('#na').value;S.draft.desc=$('#nd').value}}
+const meIcon=()=>L.divIcon({className:'',html:'<div class="pin me">📍</div>',iconSize:[34,34],iconAnchor:[17,17]});
+const pin=p=>L.divIcon({className:'',html:`<div class="pin ${isAvail(p)?'on':'off'}">${cat(p.spec).i}</div>`,iconSize:[34,34],iconAnchor:[17,17]});
+const tiles=m=>L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
+function nearby(){const f=S.mf;const a=Crafters.live().map(p=>({p,ex:exactOk(p)}));
+  if(f.sim)SIM.forEach(([id,km,deg,av])=>{const q=U(id),r=Math.PI/180;if(q.role!=='p')return;const pos={lat:S.me.lat+km/111.32*Math.cos(deg*r),lng:S.me.lng+km/(111.32*Math.cos(S.me.lat*r))*Math.sin(deg*r)};a.push({p:{...q,sim:1,share:true,avail:!!av,loc:{...pos,t:Date.now(),sim:1}},ex:false,sp:pos})});
+  return a.filter(x=>(!f.spec||x.p.spec===f.spec)&&(!f.av||isAvail(x.p))).map(x=>{const pos=x.sp||(x.ex?x.p.loc:approx(x.p.loc));return{p:x.p,pos,ex:x.ex,d:dist(S.me,pos)}}).filter(x=>x.d<=f.rad).sort((a,b)=>a.d-b.d)}
+function mcard(x){const p=x.p,on=isAvail(p);return `<div class="card"><div class="row">${av(p)}<div class="sp"><b>${esc(p.name)}</b> ${p.sim?'<span class="badge w">محاكاة</span>':''}<div class="m">${cat(p.spec).i} ${cat(p.spec).n}</div><div>${stars(avg(p.id))} <span class="m">(${rated(p.id).length} تقييم)</span></div></div><div style="text-align:center"><div class="price" style="font-size:17px">${x.ex?'':'≈ '}${fmtD(x.d)}</div><span class="badge ${on?'':'w'}">${on?'🟢 متاح الآن':'⚪ غير متاح'}</span></div></div>
+<div class="m" style="margin:6px 0">📍 ${x.ex?'موقع دقيق (طلب نشط)':'موقع تقريبي'} • آخر تحديث: ${ago(p.loc)}</div><div class="row"><button class="btn sm o" data-a="pro" data-id="${p.id}">الملف الشخصي</button><button class="btn sm" data-a="dchat" data-id="${p.id}">💬 بدء محادثة</button></div></div>`}
+function initMap(){const el=$('#map');if(!el)return;
+  if(!window.L){el.innerHTML='<div class="empty">تعذر تحميل مكتبة الخريطة (Leaflet). تأكد من الاتصال بالإنترنت ثم أعد فتح الخريطة.</div>';return}
+  S.map=L.map(el);tiles(S.map);S.layer=L.layerGroup().addTo(S.map);
+  S.me?S.map.setView([S.me.lat,S.me.lng],13):S.map.fitBounds(CONFIG.bounds);
+  S.map.on('click',e=>{S.me={lat:e.latlng.lat,lng:e.latlng.lng,src:'manual'};refresh()});
+  setTimeout(()=>S.map&&S.map.invalidateSize(),150);
+  S.me?refresh(true):A.locate()}
+function refresh(fit){if(!S.map)return;const f=S.mf,st=$('#mstat'),ls=$('#mlist');S.layer.clearLayers();
+  if(!S.me){st.textContent='حدد موقعك: اسمح بالوصول للموقع أو اضغط على مكانك في الخريطة.';ls.innerHTML='';return}
+  L.marker([S.me.lat,S.me.lng],{draggable:true,icon:meIcon()}).addTo(S.layer).on('dragend',e=>{const q=e.target.getLatLng();S.me={lat:q.lat,lng:q.lng,src:'manual'};refresh()});
+  const c=L.circle([S.me.lat,S.me.lng],{radius:f.rad*1e3,color:'#16a34a',weight:1,fillOpacity:.06}).addTo(S.layer),l=nearby();
+  l.forEach(x=>L.marker([x.pos.lat,x.pos.lng],{icon:pin(x.p)}).addTo(S.layer).bindPopup(`<b>${esc(x.p.name)}</b><br>${cat(x.p.spec).n} • ${x.ex?'':'≈ '}${fmtD(x.d)}`));
+  if(fit)S.map.fitBounds(c.getBounds(),{padding:[10,10]});
+  st.textContent=`موقعك ${S.me.src==='gps'?'من GPS':'محدد يدوياً (اضغط على الخريطة أو اسحب العلامة لتعديله)'} • ${l.length} نتيجة ضمن ${f.rad} كم`;
+  ls.innerHTML=l.length?l.map(mcard).join(''):`<div class="empty">لا يوجد صنايعية مطابقون ضمن ${f.rad} كم.<br>${f.rad<20?'جرّب توسيع نطاق البحث أو إلغاء بعض الفلاتر.<br><button class="btn sm" style="margin:8px 0" data-a="wider">توسيع النطاق</button>':'جرّب إلغاء بعض الفلاتر.'}${f.sim?'':'<br><span class="m">لا يظهر إلا الصنايعية الذين يشاركون موقعهم الآن. للتجربة فعّل «وضع المحاكاة».</span>'}</div>`}
+function initPick(){const el=$('#pmap');if(!el)return;
+  if(!window.L){el.innerHTML='<div class="empty">تعذر تحميل الخريطة. تأكد من الاتصال بالإنترنت.</div>';return}
+  S.map=L.map(el);tiles(S.map);S.layer=L.layerGroup().addTo(S.map);S.map.on('click',e=>setPick(e.latlng.lat,e.latlng.lng,'manual'));
+  const c=S.pick&&S.pick.pos||S.me;if(c){S.map.setView([c.lat,c.lng],15);setPick(c.lat,c.lng,c.src||'manual')}else S.map.fitBounds(CONFIG.bounds);
+  setTimeout(()=>S.map&&S.map.invalidateSize(),150)}
+function setPick(la,ln,src){S.pick={pos:{lat:la,lng:ln,src}};S.layer.clearLayers();L.marker([la,ln],{draggable:true,icon:meIcon()}).addTo(S.layer).on('dragend',e=>{const q=e.target.getLatLng();S.pick.pos={lat:q.lat,lng:q.lng,src:'manual'}});$('#pst').textContent='تم اختيار الموقع ✓ (يمكنك سحب العلامة لتعديله)'}
+const gps=(ok,bad)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(ok,bad,GEO_OPTS):bad();
+
+/* ===== الإجراءات ===== */
+const A={
+ lr:id=>{S.lr=id;render()},
+ async login(){const n=$('#ln').value.trim(),p=$('#lp').value.trim();if(!CONFIG.phone.test(p))return toast('اكتب رقم موبايل صحيح ('+CONFIG.phoneHint+')');
+  const r=await Auth.signIn(S.lr,n,p);if(r.error)return toast(r.error);
+  S.tab=r.user.role==='p'?(r.user.spec?'jobs':'prof'):'home';render()},
+ async demo(id){if(!await Auth.signInDemo(id))return toast('الحسابات التجريبية متاحة في الوضع المحلي فقط');S.tab={admin:'stats',c1:'home',p1:'jobs'}[id];render()},
+ async logout(){stopTrack();S.modal=null;await Auth.signOut();render()},
+ tab(id){S.tab=id;S.modal=null;render()},
+ hsearch(){S.q=$('#hq').value;S.tab='pros';render()},
+ order(id){S.draft.cat=id;S.tab='new';render()},
+ pro(id){S.modal={t:'pro',id,back:S.modal?.t==='map'};render()},
+ close(){if(S.rec)stopRec();const b=S.modal&&S.modal.back;S.modal=b?{t:'map'}:null;render()},
+ async submit(){saveDraft();const D=S.draft;if((D.desc||'').trim().length<5)return toast('اكتب وصفاً للمشكلة');if(!D.loc)return toast('حدد موقع الخدمة (GPS أو من الخريطة)');
+  const id=uid(),imgs=await Promise.all(D.imgs.map((d,i)=>Media.put('requests/'+id+'/'+i+'.jpg',d)));
+  Requests.create({id,cid:cu().id,cat:D.cat,desc:D.desc.trim(),addr:(D.addr||'').trim(),loc:{lat:D.loc.lat,lng:D.loc.lng},imgs,st:'open',t:Date.now(),chosen:null,rate:null,offers:[]});
+  S.draft={cat:'plumbing',imgs:[]};S.tab='orders';render();toast('تم إرسال الطلب')},
+ cancel(id){if(!confirm('إلغاء الطلب؟'))return;Requests.remove(id);render()},
+ offer(id){const p=+$('#op'+id).value,d=$('#od'+id).value;if(!(p>0))return toast('اكتب السعر');if(!d)return toast('حدد موعد الزيارة');
+  Offers.add(id,{id:uid(),pid:cu().id,price:p,date:new Date(d).getTime(),note:$('#on'+id).value.trim()});render();toast('تم إرسال العرض')},
+ choose(id){const[r,o]=id.split(':');Offers.choose(r,o);render();toast('تم اختيار الصنايعي')},
+ finish(id){Requests.setStatus(id,'done');render();toast('تم تسجيل انتهاء العمل')},
+ rate(id){S.modal={t:'rate',id,n:0};render()},
+ star(id){S.modal.n=+id;document.querySelectorAll('.bigst button').forEach((b,i)=>b.classList.toggle('on',i<+id))},
+ saverate(){if(!S.modal.n)return toast('اختر عدد النجوم');Reviews.add(S.modal.id,S.modal.n,$('#rc').value.trim());S.modal=null;render();toast('شكراً على تقييمك')},
+ comp(id){S.modal={t:'comp',id};render()},
+ savecomp(){const t=$('#ct').value.trim();if(t.length<5)return toast('اكتب نص الشكوى');const r=Requests.byId(S.modal.id);Complaints.add({cid:r.cid,pid:r.chosen,rid:r.id,txt:t});S.modal=null;render();toast('تم إرسال الشكوى')},
+ resolve(id){Complaints.resolve(id);render()},
+ ust(id){const[u,st]=id.split(':');Users.setStatus(u,st);render()},
+ reset(){if(!confirm('سيتم حذف كل البيانات المحفوظة. متابعة؟'))return;if(Admin.resetLocalDemo())render()},
+ saveprof(){const u=cu(),f={name:$('#pn').value.trim()||u.name,spec:$('#ps').value,radius:+$('#pr').value,bio:$('#pb').value.trim()};
+  if(!f.spec)return toast('اختر التخصص');Crafters.updateProfile(u.id,f);render();toast('تم حفظ الملف')},
+ chat(id){S.modal={t:'chat',id,back:S.modal?.t==='map'};render()},
+ send(){const i=$('#cin'),v=i.value.trim();if(v)pushMsg('t',v)},
+ async mic(){if(S.rec)return stopRec();
+  if(!navigator.mediaDevices||!window.MediaRecorder)return toast('المتصفح لا يدعم تسجيل الصوت');
+  try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),mr=new MediaRecorder(st),ch=[];
+   mr.ondataavailable=e=>ch.push(e.data);
+   mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());clearTimeout(mr.tm);S.rec=null;const f=new FileReader();f.onload=()=>pushMsg('a',f.result);f.readAsDataURL(new Blob(ch,{type:mr.mimeType}))};
+   mr.start();mr.tm=setTimeout(()=>mr.state==='recording'&&mr.stop(),60000);S.rec=mr;$('#mic').classList.add('rec');toast('جاري التسجيل… اضغط مرة أخرى للإرسال')}
+  catch(e){toast('تعذر استخدام الميكروفون: يتطلب إذن المتصفح وفتح الصفحة عبر https أو localhost')}}
+};
+Object.assign(A,{
+ mapopen(){S.modal={t:'map'};render()},
+ locate(){gps(p=>{S.me={lat:p.coords.latitude,lng:p.coords.longitude,src:'gps'};if(S.map)S.map.setView([S.me.lat,S.me.lng],13);refresh(true)},()=>{toast('لم يتم السماح بالموقع. اضغط على الخريطة لتحديد مكانك يدوياً');refresh()})},
+ wider(){const r=[2,5,10,20];S.mf.rad=r[Math.min(r.indexOf(S.mf.rad)+1,3)];$('#mfr').value=S.mf.rad;refresh(true)},
+ dchat(id){S.modal={t:'chat',id:'dm-'+cu().id+':'+id,back:true};render()},
+ share(){const u=cu();if(u.share){Crafters.stopSharing(u);stopTrack();render();toast('تم إيقاف مشاركة موقعك')}else startShare(u,false)},
+ avail(){const u=cu();if(u.avail){Crafters.setAvail(u,false);render()}else if(!u.spec)toast('حدد تخصصك من «ملفي» أولاً');else if(u.share){Crafters.setAvail(u,true);render()}else startShare(u,true)},
+ setbase(){const u=cu();gps(p=>{Crafters.setBase(u,{lat:p.coords.latitude,lng:p.coords.longitude,src:'gps'});render();toast('تم تحديد موقع عملك')},()=>toast('لم يتم السماح بالموقع. اختر موقعك من الخريطة'))},
+ pickbase(){S.pick=null;S.modal={t:'pick',target:'base'};render()},
+ pickreq(){saveDraft();S.pick=null;S.modal={t:'pick',target:'req'};render()},
+ gpsreq(){saveDraft();gps(p=>{S.draft.loc={lat:p.coords.latitude,lng:p.coords.longitude,src:'gps'};render()},()=>toast('لم يتم السماح بالموقع. اختر الموقع من الخريطة'))},
+ plocate(){gps(p=>{const q={lat:p.coords.latitude,lng:p.coords.longitude};if(S.map){S.map.setView([q.lat,q.lng],16);setPick(q.lat,q.lng,'gps')}},()=>toast('لم يتم السماح بالموقع. اضغط على الخريطة لاختيار المكان'))},
+ pconfirm(){if(!S.pick||!S.pick.pos)return toast('اختر موقعاً على الخريطة أولاً');const q=S.pick.pos,u=cu();
+  if(S.modal.target==='req')S.draft.loc={lat:q.lat,lng:q.lng,src:q.src};else Crafters.setBase(u,{lat:q.lat,lng:q.lng,src:q.src})
+  S.modal=null;render()},
+ pickclose(){S.modal=null;render()}
+});
+function stopRec(){if(S.rec&&S.rec.state==='recording')S.rec.stop()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!A[b.dataset.a])return;if(b.tagName==='DIV'&&e.target!==b)return;A[b.dataset.a](b.dataset.id)});
+document.addEventListener('input',e=>{const i=e.target.id;
+  if(i==='sq'){S.q=e.target.value;$('#list').innerHTML=prosList()}
+  if(i==='cin'){}});
+document.addEventListener('change',e=>{const t=e.target,i=t.id;
+  if(i==='sc'||i==='sa'){S[i==='sc'?'cf':'ca']=t.value;$('#list').innerHTML=prosList()}
+  if(i==='nc')S.draft.cat=t.value;
+  if(i==='mfs'){S.mf.spec=t.value;refresh()}
+  if(i==='mfr'){S.mf.rad=+t.value;refresh(true)}
+  if(i==='mfa'||i==='mfd'){S.mf[i==='mfa'?'av':'sim']=t.checked;t.parentNode.classList.toggle('on',t.checked);refresh()}
+  if(i==='ni')[...t.files].slice(0,4-S.draft.imgs.length).forEach(f=>shrink(f,700,d=>{S.draft.imgs.push(d);$('#prev').innerHTML=S.draft.imgs.map(x=>`<img src="${x}">`).join('')}));
+  if(i==='pf'&&t.files[0])shrink(t.files[0],200,async d=>{const u=cu();Users.update(u.id,{photo:await Media.put('avatars/'+u.id+'.jpg',d)});render()});
+  if(i==='cfile'&&t.files[0])shrink(t.files[0],800,d=>pushMsg('i',d));
+  if(t.classList.contains('pa'))t.parentNode.classList.toggle('on',t.checked)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='cin')A.send();if(e.key==='Enter'&&e.target.id==='hq')A.hsearch()});
+(async()=>{await bootBackend();render()})();
+</script>
+</body>
+</html>
